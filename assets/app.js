@@ -5,6 +5,7 @@
   const lessons = stages.flatMap(s => s.lessons.map(l => Object.assign(l, { stage: s })));
   const app = document.getElementById('app');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const say = (text, mood) => window.Mascot.say(text, mood);
   let timer = null;
 
   // ---------- saved progress (stays in this browser) ----------
@@ -42,7 +43,7 @@
     if (calm.matches) return;
     const c = document.getElementById('confetti'), x = c.getContext('2d');
     c.width = innerWidth; c.height = innerHeight;
-    const colors = ['#8b6dff', '#22d3c5', '#ff5fa2', '#ffd166', '#34d27b'];
+    const colors = ['#0d47c9', '#6e8fcb', '#9fc0ee', '#ffd166', '#11784a'];
     const bits = Array.from({ length: 140 }, () => ({ x: c.width / 2, y: c.height * .65, vx: (Math.random() - .5) * 16, vy: -Math.random() * 18 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, c: colors[Math.floor(Math.random() * 5)] }));
     let n = 0;
     (function draw() {
@@ -70,7 +71,7 @@
       e.preventDefault();
       if (checked) { render(); $('.quiz')?.scrollIntoView(); return; }
       const picked = $$('input:checked', form);
-      if (picked.length < total) { toast('Answer every question first.'); return; }
+      if (picked.length < total) { toast('Answer every question first.'); say('You skipped a question. I noticed.', 'puzzled'); return; }
       checked = true;
       const score = picked.filter(p => p.dataset.ok === '1').length;
       $$('input', form).forEach(i => {
@@ -82,7 +83,8 @@
       const passed = score >= need;
       $('.result', form).textContent = `${score}/${total}. ${passed ? 'Passed.' : `You need ${need}. Read the reasons and try again.`}`;
       $('button', form).textContent = 'Try again';
-      if (passed) { onPass(score); confetti(); }
+      if (passed) { onPass(score); confetti(); say(`${score} of ${total}. Approved.`, 'happy'); }
+      else say(`${score} of ${total}. Not yet. Read the reasons under each question.`, 'sad');
     });
   }
 
@@ -165,6 +167,7 @@
           <div class="dots" aria-hidden="true">${l.anim.steps.map(() => '<i></i>').join('')}</div>
           <div class="row controls"><button class="btn" data-prev type="button">‹ Back</button><button class="btn" data-play type="button">▶ Play</button><button class="btn" data-next type="button">Next ›</button></div>
         </section>
+        ${window.LABS[l.id] ? '<section class="card" id="lab"></section>' : ''}
         <section class="card"><h2>Key points</h2><ul class="points">${l.points.map((p, k) => `<li style="animation-delay:${k * .1}s">${esc(p)}</li>`).join('')}</ul></section>
         <section class="card"><h2>Code</h2><pre><button class="copy" type="button">Copy</button><code>${esc(l.code)}</code></pre></section>
         <section class="card"><h2>Your task</h2><p>${esc(l.task)}</p></section>
@@ -177,6 +180,8 @@
         <div class="row">${prev ? `<a class="btn" href="#/lesson/${prev.id}">‹ ${esc(prev.title)}</a>` : ''}${next ? `<a class="btn main" href="#/lesson/${next.id}">${esc(next.title)} ›</a>` : '<a class="btn main" href="#/final">Final exam ›</a>'}</div>
       </article>`;
     wireScene(l.anim);
+    if (window.LABS[l.id]) window.LABS[l.id]($('#lab'), say);
+    say(state.done[l.id] ? 'You passed this one. A quick review never hurts.' : `Goal: ${l.goal} Watch first, then take the test.`);
     $('.copy').onclick = () => copy(l.code, 'Code copied.');
     wireQuiz($('.quiz'), l.quiz.length, l.quiz.length - 1, score => {
       state.done[l.id] = { score, date: new Date().toISOString().slice(0, 10) }; save();
@@ -197,6 +202,7 @@
     app.innerHTML = `<h1 class="in">${final ? 'Final exam' : esc(s.title) + ': exam'}</h1>
       <p class="muted in">${questions.length} questions. Pass with ${need} correct (${mark}%). Questions change each try.</p>
       <div class="card in">${quizHtml(questions)}</div><p><a class="btn" href="#/">Back to roadmap</a> <a class="btn" href="#/certificates">Certificates</a></p>`;
+    say(`${questions.length} questions, ${need} to pass. Take your time.`);
     wireQuiz($('.quiz'), questions.length, need, score => {
       const pct = Math.round(score / questions.length * 100);
       const best = state.exams[id]?.score || 0;
@@ -223,36 +229,34 @@
   function drawCert(canvas, c, name) {
     const x = canvas.getContext('2d'), W = 1600, H = 1130;
     canvas.width = W; canvas.height = H;
-    const bg = x.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#0b0d17'); bg.addColorStop(1, '#1b1640');
-    x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    for (const [cx, cy, col] of [[0, 0, '#8b6dff'], [W, H, '#22d3c5']]) {
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, 700);
-      g.addColorStop(0, col + '66'); g.addColorStop(1, col + '00');
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-    }
-    const edge = x.createLinearGradient(0, 0, W, H);
-    edge.addColorStop(0, '#8b6dff'); edge.addColorStop(.5, '#ffd166'); edge.addColorStop(1, '#22d3c5');
-    x.strokeStyle = edge; x.lineWidth = 8; x.strokeRect(45, 45, W - 90, H - 90);
-    x.lineWidth = 2; x.strokeRect(68, 68, W - 136, H - 136);
+    x.fillStyle = '#eef4ff'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#d3e0f6'; x.lineWidth = 1.5;
+    x.beginPath();
+    for (let gx = 0; gx <= W; gx += 40) { x.moveTo(gx, 0); x.lineTo(gx, H); }
+    for (let gy = 0; gy <= H; gy += 40) { x.moveTo(0, gy); x.lineTo(W, gy); }
+    x.stroke();
+    x.fillStyle = '#ffffff'; x.fillRect(80, 80, W - 160, H - 160);
+    const edge = '#0d47c9';
+    x.strokeStyle = edge; x.lineWidth = 6; x.strokeRect(45, 45, W - 90, H - 90);
+    x.lineWidth = 2; x.strokeRect(80, 80, W - 160, H - 160);
     x.textAlign = 'center';
     const line = (text, y, size, color, weight = 400, max = 1350) => {
       x.fillStyle = color;
-      do { x.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`; } while (x.measureText(text).width > max && --size > 16);
+      do { x.font = `${weight} ${size}px ui-monospace, Menlo, Consolas, monospace`; } while (x.measureText(text).width > max && --size > 16);
       x.fillText(text, W / 2, y);
     };
-    line('MOBILE ACADEMY', 190, 34, '#22d3c5', 800);
-    line('Certificate of Completion', 300, 84, '#ffffff', 800);
-    line('This certifies that', 405, 32, '#aab0d6');
-    line(name, 525, 92, '#ffd166', 700);
+    line('MOBILE ACADEMY', 190, 34, '#0d47c9', 800);
+    line('Certificate of Completion', 300, 84, '#0d2c6b', 800);
+    line('This certifies that', 405, 32, '#46639c');
+    line(name, 525, 92, '#0d47c9', 700);
     x.fillStyle = edge; x.fillRect(W / 2 - 350, 560, 700, 3);
-    line(`completed ${c.unit}`, 640, 32, '#aab0d6');
-    line(c.title, 715, 50, '#ffffff', 700);
-    line(`${c.list.length} lessons passed, exam passed`, 790, 28, '#aab0d6');
+    line(`completed ${c.unit}`, 640, 32, '#46639c');
+    line(c.title, 715, 50, '#0d2c6b', 700);
+    line(`${c.list.length} lessons passed, exam passed`, 790, 28, '#46639c');
     x.beginPath(); x.arc(W / 2, 885, 55, 0, Math.PI * 2); x.fillStyle = edge; x.fill();
-    line('✓', 909, 66, '#0b0d17', 800);
-    line(`Date: ${c.date}   ·   ID: ${certCode(name + c.id + c.date)}`, 990, 24, '#aab0d6');
-    line('Self-study course. This is not an accredited or official qualification.', 1028, 20, '#7f86ad');
+    line('✓', 909, 66, '#ffffff', 800);
+    line(`Date: ${c.date}   ·   ID: ${certCode(name + c.id + c.date)}`, 990, 24, '#46639c');
+    line('Self-study course. This is not an accredited or official qualification.', 1028, 20, '#46639c');
   }
   function certificates(selected) {
     const all = certList(), current = all.find(c => c.id === selected && c.ready) || all.find(c => c.ready);
@@ -305,6 +309,12 @@
     clearInterval(timer); timer = null;
     const [page = '', id] = location.hash.replace(/^#\/?/, '').split('/');
     const pages = { lesson, exam, final: () => exam('final'), resources, certificates, progress };
+    say({
+      '': `${doneCount(lessons)} of ${lessons.length} lessons passed. ${doneCount(lessons) ? 'Carry on.' : 'Start at stage 0.'}`,
+      resources: 'Official sources first. Blogs second.',
+      certificates: 'Certificates are earned here, one stage at a time.',
+      progress: 'Back up your progress. Browsers forget. Unlike some of us.'
+    }[page] || '');
     (pages[page] || home)(id);
     document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (page || 'home')));
     scrollTo({ top: 0, behavior: 'instant' });

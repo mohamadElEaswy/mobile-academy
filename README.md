@@ -2,7 +2,7 @@
 
 Animated lessons for Android, Kotlin Multiplatform, Compose Multiplatform and mobile security, with tests, a roadmap and certificates.
 
-Plain HTML, CSS and JavaScript. No build step, no server, no tracking.
+Plain HTML, CSS and JavaScript. No build step, no server, no tracking. The 3D companion is a WebGL shader in `assets/mo.js`.
 
 ## Open it
 
