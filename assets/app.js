@@ -2,7 +2,20 @@
   'use strict';
   const KEY = 'mobile-academy-v1';
   const stages = window.STAGES;
-  const lessons = stages.flatMap(s => s.lessons.map(l => Object.assign(l, { stage: s })));
+  const all = stages.flatMap(s => s.lessons.map(l => Object.assign(l, { stage: s })));
+  // Two separate learning routes. Stages without a track belong to the mobile route.
+  const TRACKS = {
+    mobile: { name: 'mobile', label: 'Mobile', title: 'Android, KMP, Compose Multiplatform and Mobile Security', home: '#/', exam: 'final', cert: 'course', questions: 30,
+      hero: 'Learn to <b>build and protect</b> mobile apps', intro: 'Android, Kotlin Multiplatform, Compose Multiplatform and mobile security. Short animated lessons, tests and certificates.' },
+    python: { name: 'python', label: 'Python', title: 'Python with a Security Focus', home: '#/python', exam: 'final-python', cert: 'course-python', questions: 20,
+      hero: 'Learn <b>Python</b> and use it to defend', intro: 'From your first line to small security tools. Every example runs in the code editor.' },
+    ai: { name: 'ai', label: 'AI', title: 'Artificial Intelligence: LLMs, RAG, OCR and Voice', home: '#/ai', exam: 'final-ai', cert: 'course-ai', questions: 20,
+      hero: 'Understand <b>AI</b> and build with it', intro: 'Machine learning, language models, RAG, OCR, speech and AI security. No maths background needed.' }
+  };
+  const trackOf = s => TRACKS[s.track || 'mobile'];
+  const stagesOf = t => stages.filter(s => trackOf(s) === t);
+  const lessonsOf = t => all.filter(l => trackOf(l.stage) === t);
+  let track = TRACKS.mobile;
   const app = document.getElementById('app');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const say = (text, mood) => window.Mascot.say(text, mood);
@@ -25,7 +38,7 @@
   const $$ = (sel, root = app) => [...root.querySelectorAll(sel)];
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const doneCount = list => list.filter(l => state.done[l.id]).length;
-  const percent = () => Math.round(doneCount(lessons) / lessons.length * 100);
+  const percent = (list = lessonsOf(track)) => Math.round(doneCount(list) / list.length * 100);
   const updateBar = () => { document.getElementById('bar').style.width = percent() + '%'; };
   function toast(msg) {
     const t = document.createElement('div');
@@ -122,23 +135,28 @@
     }
   }
 
+  // ---------- extra videos and articles ----------
+  const extraList = items => `<ul class="extras">${items.map(x => `<li><span class="tag">${x.type === 'video' ? '▶ Video' : '¶ Article'}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a> <span class="muted">${esc(x.by)}</span></li>`).join('')}</ul>`;
+
   // ---------- pages ----------
-  function home() {
+  function home(t = TRACKS.mobile) {
+    track = t;
+    const lessons = lessonsOf(t), mine = stagesOf(t);
     const next = lessons.find(l => !state.done[l.id]);
     app.innerHTML = `
       <section class="hero in">
         <div class="ring" style="--p:${percent()}">${percent()}%</div>
-        <h1>Learn to <b>build and protect</b> mobile apps</h1>
-        <p class="muted">Android, Kotlin Multiplatform, Compose Multiplatform and mobile security. Short animated lessons, tests and certificates.</p>
+        <h1>${t.hero}</h1>
+        <p class="muted">${t.intro}</p>
         <div class="stats">
           <div>${lessons.length}<small>lessons</small></div>
           <div>${doneCount(lessons)}<small>passed</small></div>
-          <div>${lessons.length + stages.length + 1}<small>tests</small></div>
+          <div>${lessons.length + mine.length + 1}<small>tests</small></div>
         </div>
-        ${next ? `<a class="btn main" href="#/lesson/${next.id}">${doneCount(lessons) ? 'Continue' : 'Start'}: ${esc(next.title)}</a>` : `<a class="btn main" href="#/final">Take the final exam</a>`}
+        ${next ? `<a class="btn main" href="#/lesson/${next.id}">${doneCount(lessons) ? 'Continue' : 'Start'}: ${esc(next.title)}</a>` : `<a class="btn main" href="#/${t.exam}">Take the final exam</a>`}
       </section>
       <div class="card in"><h3>How to study</h3><p>1. Watch the animation. 2. Read the key points. 3. Type the code yourself. 4. Do the task. 5. Pass the test.<br><span class="muted">One lesson a day is enough. Go in order.</span></p></div>
-      <div class="road">${stages.map((s, i) => `
+      <div class="road">${mine.map((s, i) => `
         <section class="stage card in ${doneCount(s.lessons) === s.lessons.length ? 'done' : ''}" style="animation-delay:${i * .08}s">
           <span class="dot">${i}</span>
           <h2>${esc(s.title)}</h2>
@@ -149,13 +167,16 @@
           <a class="btn" href="#/exam/${s.id}">Stage exam ${state.exams[s.id] ? `✓ ${state.exams[s.id].score}%` : ''}</a>
         </section>`).join('')}
       </div>
-      <div class="card"><h2>Final exam</h2><p>30 random questions from the whole course. Pass mark: 75%.</p><a class="btn main" href="#/final">Open final exam ${state.exams.final ? `✓ ${state.exams.final.score}%` : ''}</a></div>`;
+      <div class="card"><h2>Final exam</h2><p>${t.questions} random questions from this route. Pass mark: 75%.</p><a class="btn main" href="#/${t.exam}">Open final exam ${state.exams[t.exam] ? `✓ ${state.exams[t.exam].score}%` : ''}</a></div>`;
   }
 
   function lesson(id) {
-    const i = lessons.findIndex(l => l.id === id);
-    if (i < 0) return home();
-    const l = lessons[i], prev = lessons[i - 1], next = lessons[i + 1];
+    const found = all.find(l => l.id === id);
+    if (!found) return home();
+    track = trackOf(found.stage);
+    const lessons = lessonsOf(track), i = lessons.indexOf(found);
+    const l = found, prev = lessons[i - 1], next = lessons[i + 1];
+    const lang = l.lang || (track === TRACKS.python ? 'python' : null) || (/fun main\b/.test(l.code) ? 'kotlin' : null);
     app.innerHTML = `
       <article>
         <p class="muted in">${esc(l.stage.title)} · ${l.mins} min ${state.done[l.id] ? '· ✓ passed' : ''}</p>
@@ -169,39 +190,42 @@
         </section>
         ${window.LABS[l.id] ? '<section class="card" id="lab"></section>' : ''}
         <section class="card"><h2>Key points</h2><ul class="points">${l.points.map((p, k) => `<li style="animation-delay:${k * .1}s">${esc(p)}</li>`).join('')}</ul></section>
-        <section class="card"><h2>Code</h2><pre><button class="copy" type="button">Copy</button><code>${esc(l.code)}</code></pre></section>
+        <section class="card"><h2>Code</h2><pre><button class="copy" type="button">Copy</button><code>${esc(l.code)}</code></pre>${lang ? `<p><button class="btn main" id="try" type="button">▶ Run in the editor</button></p>` : ''}</section>
         <section class="card"><h2>Your task</h2><p>${esc(l.task)}</p></section>
-        <section class="card"><h2>Read more</h2><ul>${l.res.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ul></section>
+        ${window.EXTRAS[l.id] ? `<section class="card"><h2>Watch and read</h2>${extraList(window.EXTRAS[l.id])}</section>` : ''}
+        <section class="card"><h2>Official docs</h2><ul>${l.res.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ul></section>
         <section class="card"><h2>Test</h2><p class="muted">Pass with ${l.quiz.length - 1} of ${l.quiz.length} to complete the lesson.</p>${quizHtml(l.quiz)}</section>
         <section class="card"><h2>My notes and questions</h2>
           <textarea id="note" aria-label="My notes" placeholder="Write what is not clear yet.">${esc(state.notes[l.id] || '')}</textarea>
           <p class="row"><button class="btn" id="ask" type="button">Copy question for Claude</button><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude</a></p>
         </section>
-        <div class="row">${prev ? `<a class="btn" href="#/lesson/${prev.id}">‹ ${esc(prev.title)}</a>` : ''}${next ? `<a class="btn main" href="#/lesson/${next.id}">${esc(next.title)} ›</a>` : '<a class="btn main" href="#/final">Final exam ›</a>'}</div>
+        <div class="row">${prev ? `<a class="btn" href="#/lesson/${prev.id}">‹ ${esc(prev.title)}</a>` : ''}${next ? `<a class="btn main" href="#/lesson/${next.id}">${esc(next.title)} ›</a>` : `<a class="btn main" href="#/${track.exam}">Final exam ›</a>`}</div>
       </article>`;
     wireScene(l.anim);
     if (window.LABS[l.id]) window.LABS[l.id]($('#lab'), say);
     say(state.done[l.id] ? 'You passed this one. A quick review never hurts.' : `Goal: ${l.goal} Watch first, then take the test.`);
     $('.copy').onclick = () => copy(l.code, 'Code copied.');
+    if (lang) $('#try').onclick = () => { window.Editor.load(lang, l.code); location.hash = '#/editor/' + lang; };
     wireQuiz($('.quiz'), l.quiz.length, l.quiz.length - 1, score => {
       state.done[l.id] = { score, date: new Date().toISOString().slice(0, 10) }; save();
       toast('Lesson complete.');
     });
     $('#note').oninput = e => { state.notes[l.id] = e.target.value; save(); };
     $('#ask').onclick = () => copy(
-      `I am studying the lesson "${l.title}" (${l.stage.title}) in my mobile development course.\nGoal of the lesson: ${l.goal}\nKey points:\n- ${l.points.join('\n- ')}\n\nExplain in simple words, with one small example. My question:\n${state.notes[l.id] || '(write your question here)'}`,
+      `I am studying the lesson "${l.title}" (${l.stage.title}) in my programming course.\nGoal of the lesson: ${l.goal}\nKey points:\n- ${l.points.join('\n- ')}\n\nExplain in simple words, with one small example. My question:\n${state.notes[l.id] || '(write your question here)'}`,
       'Copied. Paste it into Claude.');
   }
 
   function exam(id) {
-    const s = stages.find(x => x.id === id), final = id === 'final';
+    const s = stages.find(x => x.id === id), whole = Object.values(TRACKS).find(t => t.exam === id), final = !!whole;
     if (!s && !final) return home();
-    const pool = (final ? lessons : s.lessons).flatMap(l => l.quiz);
-    const questions = shuffle(pool).slice(0, final ? 30 : 12);
+    track = whole || trackOf(s);
+    const pool = (final ? lessonsOf(track) : s.lessons).flatMap(l => l.quiz);
+    const questions = shuffle(pool).slice(0, final ? track.questions : 12);
     const mark = final ? 75 : 70, need = Math.ceil(questions.length * mark / 100);
     app.innerHTML = `<h1 class="in">${final ? 'Final exam' : esc(s.title) + ': exam'}</h1>
       <p class="muted in">${questions.length} questions. Pass with ${need} correct (${mark}%). Questions change each try.</p>
-      <div class="card in">${quizHtml(questions)}</div><p><a class="btn" href="#/">Back to roadmap</a> <a class="btn" href="#/certificates">Certificates</a></p>`;
+      <div class="card in">${quizHtml(questions)}</div><p><a class="btn" href="${track.home}">Back to roadmap</a> <a class="btn" href="#/certificates">Certificates</a></p>`;
     say(`${questions.length} questions, ${need} to pass. Take your time.`);
     wireQuiz($('.quiz'), questions.length, need, score => {
       const pct = Math.round(score / questions.length * 100);
@@ -213,12 +237,13 @@
 
   function resources() {
     app.innerHTML = `<h1 class="in">Resources</h1><p class="muted in">Official sources first. All free unless marked.</p>` +
-      window.RESOURCES.map(([title, items], i) => `<section class="card in" style="animation-delay:${i * .07}s"><h2>${esc(title)}</h2><ul>${items.map(([t, u, d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a> <span class="muted">${esc(d)}</span></li>`).join('')}</ul></section>`).join('');
+      window.RESOURCES.map(([title, items], i) => `<section class="card in" style="animation-delay:${i * .07}s"><h2>${esc(title)}</h2><ul>${items.map(([t, u, d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a> <span class="muted">${esc(d)}</span></li>`).join('')}</ul></section>`).join('') +
+      `<h2>Videos and articles by lesson</h2>` + stages.map(s => `<details class="card"><summary>${esc(s.title)}</summary>${s.lessons.filter(l => window.EXTRAS[l.id]).map(l => `<h3><a href="#/lesson/${l.id}">${esc(l.title)}</a></h3>${extraList(window.EXTRAS[l.id])}`).join('')}</details>`).join('');
   }
 
   // ---------- certificates ----------
   const certList = () => [
-    { id: 'course', title: 'Android, KMP, Compose Multiplatform and Mobile Security', unit: 'the full course', ready: doneCount(lessons) === lessons.length && stages.every(s => state.exams[s.id]) && !!state.exams.final, list: lessons, date: state.exams.final?.date },
+    ...Object.values(TRACKS).map(t => ({ id: t.cert, title: t.title, label: `Full ${t.label} course`, unit: 'the full course', ready: doneCount(lessonsOf(t)) === lessonsOf(t).length && stagesOf(t).every(s => state.exams[s.id]) && !!state.exams[t.exam], list: lessonsOf(t), date: state.exams[t.exam]?.date })),
     ...stages.map(s => ({ id: s.id, title: s.title, unit: 'the stage', ready: doneCount(s.lessons) === s.lessons.length && !!state.exams[s.id], list: s.lessons, date: state.exams[s.id]?.date }))
   ];
   function certCode(text) {
@@ -261,9 +286,9 @@
   function certificates(selected) {
     const all = certList(), current = all.find(c => c.id === selected && c.ready) || all.find(c => c.ready);
     app.innerHTML = `<h1 class="in">Certificates</h1>
-      <p class="muted in">A stage certificate needs all its lessons and its exam. The course certificate needs every lesson, every stage exam and the final exam.</p>
+      <p class="muted in">A stage certificate needs all its lessons and its exam. A course certificate needs every lesson, every stage exam and the final exam of that route.</p>
       <div class="card in"><label for="name">Your name, as it should appear</label><input type="text" id="name" maxlength="60" value="${esc(state.name)}">
-        <p class="row">${all.map(c => `<button type="button" class="btn ${c === current ? 'main' : ''}" data-cert="${c.id}" ${c.ready ? '' : 'disabled'}>${c.ready ? '🏆' : '🔒'} ${c.id === 'course' ? 'Full course' : esc(c.title)} (${doneCount(c.list)}/${c.list.length})</button>`).join('')}</p>
+        <p class="row">${all.map(c => `<button type="button" class="btn ${c === current ? 'main' : ''}" data-cert="${c.id}" ${c.ready ? '' : 'disabled'}>${c.ready ? '🏆' : '🔒'} ${esc(c.label || c.title)} (${doneCount(c.list)}/${c.list.length})</button>`).join('')}</p>
       </div>
       ${current ? '<div class="certwrap"><canvas id="cert" role="img" aria-label="Your certificate"></canvas><p><button type="button" class="btn main" id="dl">Download PNG</button></p></div>' : '<p>No certificate unlocked yet. Pass your first stage.</p>'}`;
     const input = $('#name');
@@ -280,9 +305,9 @@
 
   function progress() {
     app.innerHTML = `<h1 class="in">My progress</h1>
-      <div class="card in"><div class="ring" style="--p:${percent()}">${percent()}%</div>
-      <p style="text-align:center">${doneCount(lessons)} of ${lessons.length} lessons passed.</p>
-      <ul>${stages.map(s => `<li>${esc(s.title)}: ${doneCount(s.lessons)}/${s.lessons.length}, exam ${state.exams[s.id] ? state.exams[s.id].score + '%' : 'not passed'}</li>`).join('')}<li>Final exam: ${state.exams.final ? state.exams.final.score + '%' : 'not passed'}</li></ul></div>
+      <div class="card in"><div class="ring" style="--p:${percent(all)}">${percent(all)}%</div>
+      <p>${Object.values(TRACKS).map(t => `${t.label}: ${doneCount(lessonsOf(t))} of ${lessonsOf(t).length} lessons passed, final exam ${state.exams[t.exam] ? state.exams[t.exam].score + '%' : 'not passed'}.`).join('<br>')}</p>
+      <ul>${stages.map(s => `<li>${esc(s.title)}: ${doneCount(s.lessons)}/${s.lessons.length}, exam ${state.exams[s.id] ? state.exams[s.id].score + '%' : 'not passed'}</li>`).join('')}</ul></div>
       <div class="card in"><h2>Backup</h2><p class="muted">Progress is saved only in this browser. Download a backup to move it to another device.</p>
       <p class="row"><button type="button" class="btn main" id="exp">Download backup</button><label class="btn">Restore backup<input type="file" id="imp" accept=".json,application/json" hidden></label><button type="button" class="btn" id="sum">Copy summary for Claude</button><button type="button" class="btn" id="reset">Reset</button></p></div>`;
     $('#exp').onclick = () => {
@@ -298,8 +323,8 @@
       } catch { toast('That file is not a progress backup.'); }
     };
     $('#sum').onclick = () => {
-      const notes = lessons.filter(l => state.notes[l.id]).map(l => `- ${l.title}: ${state.notes[l.id]}`).join('\n');
-      copy(`My mobile course progress: ${doneCount(lessons)}/${lessons.length} lessons.\nNext lesson: ${lessons.find(l => !state.done[l.id])?.title || 'all done'}.\nMy open questions:\n${notes || '(none)'}\n\nHelp me plan my next week in simple words.`, 'Copied. Paste it into Claude.');
+      const notes = all.filter(l => state.notes[l.id]).map(l => `- ${l.title}: ${state.notes[l.id]}`).join('\n');
+      copy(`My course progress: ${Object.values(TRACKS).map(t => `${t.name} ${doneCount(lessonsOf(t))}/${lessonsOf(t).length}, next: ${lessonsOf(t).find(l => !state.done[l.id])?.title || 'all done'}`).join('; ')}.\nMy open questions:\n${notes || '(none)'}\n\nHelp me plan my next week in simple words.`, 'Copied. Paste it into Claude.');
     };
     $('#reset').onclick = () => { if (confirm('Delete all progress in this browser?')) { state = fresh(); save(); progress(); } };
   }
@@ -308,14 +333,20 @@
   function render() {
     clearInterval(timer); timer = null;
     const [page = '', id] = location.hash.replace(/^#\/?/, '').split('/');
-    const pages = { lesson, exam, final: () => exam('final'), resources, certificates, progress };
+    window.Editor.stop();
+    const pages = { lesson, exam, final: () => exam('final'), 'final-python': () => exam('final-python'), 'final-ai': () => exam('final-ai'), python: () => home(TRACKS.python), ai: () => home(TRACKS.ai),
+      editor: lang => window.Editor.page(app, lang, say), resources, certificates, progress };
+    if (!['lesson', 'exam'].includes(page)) track = TRACKS[page.replace('final-', '')] || TRACKS.mobile;
     say({
-      '': `${doneCount(lessons)} of ${lessons.length} lessons passed. ${doneCount(lessons) ? 'Carry on.' : 'Start at stage 0.'}`,
+      '': `${doneCount(lessonsOf(TRACKS.mobile))} of ${lessonsOf(TRACKS.mobile).length} lessons passed. ${doneCount(lessonsOf(TRACKS.mobile)) ? 'Carry on.' : 'Start at stage 0.'}`,
+      python: 'Python: read, run, test.',
+      ai: 'AI: check everything it tells you. Including this route.',
+      editor: 'Run it before you believe it.',
       resources: 'Official sources first. Blogs second.',
       certificates: 'Certificates are earned here, one stage at a time.',
       progress: 'Back up your progress. Browsers forget. Unlike some of us.'
     }[page] || '');
-    (pages[page] || home)(id);
+    (pages[page] || (() => home()))(id);
     document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (page || 'home')));
     scrollTo({ top: 0, behavior: 'instant' });
     updateBar();

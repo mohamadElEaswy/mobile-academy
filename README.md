@@ -1,8 +1,10 @@
 # Mobile Academy
 
-Animated lessons for Android, Kotlin Multiplatform, Compose Multiplatform and mobile security, with tests, a roadmap and certificates.
+Three learning routes with tests, roadmaps and certificates: mobile (Android, Kotlin Multiplatform, Compose Multiplatform, security), Python with a security focus, and AI (LLMs, RAG, OCR, speech). Includes an online code editor.
 
-Plain HTML, CSS and JavaScript. No build step, no server, no tracking. The 3D companion is a WebGL shader in `assets/mo.js`.
+The editor runs Python in the browser (Pyodide, loaded from jsDelivr) and Kotlin on JetBrains' playground servers (loaded from unpkg). Python needs the page served over http, not opened as a file.
+
+Plain HTML, CSS and JavaScript. No build step, no server of our own, no tracking. The 3D companion is a WebGL shader in `assets/mo.js`.
 
 ## Open it
 

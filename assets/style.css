@@ -44,6 +44,10 @@ main{padding:1.5rem 0 5rem;outline:none;min-width:0}
 .card,.companion{background:var(--card);border:1.5px solid var(--line);box-shadow:6px 6px 0 color-mix(in srgb,var(--line) 35%,transparent)}
 .card{padding:1.2rem 1.3rem;margin:1.2rem 0}
 .muted{color:var(--muted)}
+.extras{list-style:none;padding:0}
+.extras li{padding:.45rem 0;border-bottom:1px dashed var(--grid);overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.75rem;border:1.5px solid var(--line);padding:0 .4rem;margin-inline-end:.4rem;white-space:nowrap}
+summary{cursor:pointer;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .btn{display:inline-block;border:1.5px solid var(--line);background:var(--panel);padding:.35rem .9rem;cursor:pointer;text-decoration:none;color:var(--text);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 color-mix(in srgb,var(--line) 55%,transparent)}
@@ -99,6 +103,11 @@ pre{position:relative;background:var(--panel);color:var(--text);border:1.5px das
 textarea,input[type=text]{width:100%;background:var(--panel);border:1.5px solid var(--line);padding:.6rem}
 textarea{min-height:6rem}
 
+.code,.stdin{display:block;margin:.3rem 0 .8rem;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;tab-size:4;resize:vertical;white-space:pre}
+.code{min-height:22rem}
+.stdin{min-height:3.5rem}
+.output{min-height:8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.kp-box{margin:.8rem 0;font-size:14px;line-height:1.4;color:#222}
 .bench{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2rem;padding:1.5rem 0}
 .phone{width:175px;height:300px;border:7px solid var(--text);background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.7rem;transition:transform .7s}
 .phone.turn{transform:rotate(90deg)}
