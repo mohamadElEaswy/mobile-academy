@@ -10,7 +10,9 @@
     python: { name: 'python', label: 'Python', title: 'Python with a Security Focus', home: '#/python', exam: 'final-python', cert: 'course-python', questions: 20,
       hero: 'Learn <b>Python</b> and use it to defend', intro: 'From your first line to small security tools. Every example runs in the code editor.' },
     ai: { name: 'ai', label: 'AI', title: 'Artificial Intelligence: LLMs, RAG, OCR and Voice', home: '#/ai', exam: 'final-ai', cert: 'course-ai', questions: 20,
-      hero: 'Understand <b>AI</b> and build with it', intro: 'Machine learning, language models, RAG, OCR, speech and AI security. No maths background needed.' }
+      hero: 'Understand <b>AI</b> and build with it', intro: 'Machine learning, language models, RAG, OCR, speech and AI security. No maths background needed.' },
+    iot: { name: 'iot', label: 'IoT', title: 'Internet of Things and Device Security', home: '#/iot', exam: 'final-iot', cert: 'course-iot', questions: 20,
+      hero: 'Build <b>IoT</b> devices and secure them', intro: 'ESP32, sensors, Wi-Fi, MQTT, Bluetooth, phone control and device security. No hardware needed to start.' }
   };
   const trackOf = s => TRACKS[s.track || 'mobile'];
   const stagesOf = t => stages.filter(s => trackOf(s) === t);
@@ -334,13 +336,14 @@
     clearInterval(timer); timer = null;
     const [page = '', id] = location.hash.replace(/^#\/?/, '').split('/');
     window.Editor.stop();
-    const pages = { lesson, exam, final: () => exam('final'), 'final-python': () => exam('final-python'), 'final-ai': () => exam('final-ai'), python: () => home(TRACKS.python), ai: () => home(TRACKS.ai),
+    const pages = { lesson, exam, final: () => exam('final'), 'final-python': () => exam('final-python'), 'final-ai': () => exam('final-ai'), 'final-iot': () => exam('final-iot'), iot: () => home(TRACKS.iot), python: () => home(TRACKS.python), ai: () => home(TRACKS.ai),
       editor: lang => window.Editor.page(app, lang, say), resources, certificates, progress };
     if (!['lesson', 'exam'].includes(page)) track = TRACKS[page.replace('final-', '')] || TRACKS.mobile;
     say({
       '': `${doneCount(lessonsOf(TRACKS.mobile))} of ${lessonsOf(TRACKS.mobile).length} lessons passed. ${doneCount(lessonsOf(TRACKS.mobile)) ? 'Carry on.' : 'Start at stage 0.'}`,
       python: 'Python: read, run, test.',
       ai: 'AI: check everything it tells you. Including this route.',
+      iot: 'IoT: every default password is an open door.',
       editor: 'Run it before you believe it.',
       resources: 'Official sources first. Blogs second.',
       certificates: 'Certificates are earned here, one stage at a time.',

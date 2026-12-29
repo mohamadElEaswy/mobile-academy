@@ -1,6 +1,6 @@
 # Mobile Academy
 
-Three learning routes with tests, roadmaps and certificates: mobile (Android, Kotlin Multiplatform, Compose Multiplatform, security), Python with a security focus, and AI (LLMs, RAG, OCR, speech). Includes an online code editor.
+Four learning routes with tests, roadmaps and certificates: mobile (Android, Kotlin Multiplatform, Compose Multiplatform, security), Python with a security focus, and AI (LLMs, RAG, OCR, speech), and IoT with the ESP32 and device security. Includes an online code editor.
 
 The editor runs Python in the browser (Pyodide, loaded from jsDelivr) and Kotlin on JetBrains' playground servers (loaded from unpkg). Python needs the page served over http, not opened as a file.
 

@@ -1391,5 +1391,229 @@ window.EXTRAS = {
    "url": "https://www.freecodecamp.org/news/mastering-rag-from-scratch/",
    "by": "freeCodeCamp"
   }
+ ],
+ "iot-what": [
+  {
+   "type": "video",
+   "title": "IoT | Internet of Things | What is IoT ? | How IoT Works? | IoT Explained in 6 Minutes | Simplilearn",
+   "url": "https://www.youtube.com/watch?v=6mBO2vqLv38",
+   "by": "Simplilearn"
+  },
+  {
+   "type": "article",
+   "title": "Getting Started with the ESP32 Development Board",
+   "url": "https://randomnerdtutorials.com/getting-started-with-esp32/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-board": [
+  {
+   "type": "video",
+   "title": "ESP32: Blink the LED (ESP32 + Arduino series)",
+   "url": "https://www.youtube.com/watch?v=tkDJQkB9eEY",
+   "by": "Simply Explained"
+  },
+  {
+   "type": "video",
+   "title": "What is the ESP32 board and how to set up it with Arduino IDE?",
+   "url": "https://www.youtube.com/watch?v=wsKTmlipQOE",
+   "by": "SriTu Hobby"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Pinout Reference: Which GPIO pins should you use?",
+   "url": "https://randomnerdtutorials.com/esp32-pinout-reference-gpios/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-sensors": [
+  {
+   "type": "video",
+   "title": "ESP32 ADC – Read Analog Values with Arduino IDE",
+   "url": "https://www.youtube.com/watch?v=doEY6yi9src",
+   "by": "Rui Santos"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Analog Input with Arduino IDE",
+   "url": "https://randomnerdtutorials.com/esp32-adc-analog-read-arduino-ide/",
+   "by": "Random Nerd Tutorials"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Digital Inputs and Digital Outputs (Arduino IDE)",
+   "url": "https://randomnerdtutorials.com/esp32-digital-inputs-outputs-arduino/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-actuators": [
+  {
+   "type": "video",
+   "title": "Arduino Sketch with millis() instead of delay()",
+   "url": "https://www.youtube.com/watch?v=BYKQ9rk0FEQ",
+   "by": "Programming Electronics Academy"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 with DC Motor - Control Speed and Direction",
+   "url": "https://randomnerdtutorials.com/esp32-dc-motor-l298n-motor-driver-control-speed-direction/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-wifi": [
+  {
+   "type": "video",
+   "title": "Connect ESP32 to WiFi - Step-By-Step Tutorial",
+   "url": "https://www.youtube.com/watch?v=aAG0bp0Q-y4",
+   "by": "Tomasz Tarnowski"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Useful Wi-Fi Library Functions (Arduino IDE)",
+   "url": "https://randomnerdtutorials.com/esp32-useful-wi-fi-functions-arduino/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-http": [
+  {
+   "type": "video",
+   "title": "ESP32 POST JSON to api endpoint - ESP32 POST request to API endpoint",
+   "url": "https://www.youtube.com/watch?v=dblfMlRa6qI",
+   "by": "Asali"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 HTTP GET and HTTP POST with Arduino IDE",
+   "url": "https://randomnerdtutorials.com/esp32-http-get-post-arduino/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-mqtt": [
+  {
+   "type": "video",
+   "title": "What is MQTT and How It Works",
+   "url": "https://www.youtube.com/watch?v=EIxdz-2rhLs",
+   "by": "Rui Santos"
+  },
+  {
+   "type": "video",
+   "title": "MQTT Publish / Subscribe / Unsubscribe | MQTT Essentials Part 5",
+   "url": "https://www.youtube.com/watch?v=t2b1CwQmDRY",
+   "by": "HiveMQ"
+  },
+  {
+   "type": "article",
+   "title": "MQTT Essentials - All The Core Concepts & Basics Explained | HiveMQ",
+   "url": "https://www.hivemq.com/mqtt/",
+   "by": "HiveMQ"
+  },
+  {
+   "type": "article",
+   "title": "What is MQTT and How It Works",
+   "url": "https://randomnerdtutorials.com/what-is-mqtt-and-how-it-works/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-ble": [
+  {
+   "type": "video",
+   "title": "Bluetooth Classic & BLE with ESP32",
+   "url": "https://www.youtube.com/watch?v=0Q_4q1zU6Zc",
+   "by": "DroneBot Workshop"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Bluetooth Low Energy (BLE) on Arduino IDE",
+   "url": "https://randomnerdtutorials.com/esp32-bluetooth-low-energy-ble-arduino-ide/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-app": [
+  {
+   "type": "video",
+   "title": "453 Use your Arduino and ESP32/ESP8266 from your Smartphone. No Cloud! (RemoteXY)",
+   "url": "https://www.youtube.com/watch?v=dyEnOyQS1w8",
+   "by": "Andreas Spiess"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Web Server - Arduino IDE",
+   "url": "https://randomnerdtutorials.com/esp32-web-server-arduino-ide/",
+   "by": "Random Nerd Tutorials"
+  },
+  {
+   "type": "article",
+   "title": "Connect to a GATT server | Connectivity",
+   "url": "https://developer.android.com/develop/connectivity/bluetooth/ble/connect-gatt-server",
+   "by": "Android Developers"
+  }
+ ],
+ "iot-threats": [
+  {
+   "type": "video",
+   "title": "Securing Your IoT Devices",
+   "url": "https://www.youtube.com/watch?v=7zWVxrjjIpE",
+   "by": "IBM Technology"
+  },
+  {
+   "type": "article",
+   "title": "Securing the Internet of Things (IoT)",
+   "url": "https://www.cisa.gov/news-events/news/securing-internet-things-iot",
+   "by": "CISA"
+  },
+  {
+   "type": "article",
+   "title": "OWASP Internet of Things",
+   "url": "https://owasp.org/www-project-internet-of-things/",
+   "by": "OWASP"
+  }
+ ],
+ "iot-secure": [
+  {
+   "type": "video",
+   "title": "#232 How to secure our devices using SSL (ESP8266, ESP32, Tutorial)",
+   "url": "https://www.youtube.com/watch?v=Wm1xKj4bKsY",
+   "by": "Andreas Spiess"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 HTTPS Requests (Arduino IDE)",
+   "url": "https://randomnerdtutorials.com/esp32-https-requests/",
+   "by": "Random Nerd Tutorials"
+  },
+  {
+   "type": "article",
+   "title": "Security Overview - ESP32 - — ESP-IDF Programming Guide v6.1.1 documentation",
+   "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/security.html",
+   "by": "Espressif"
+  }
+ ],
+ "iot-ota": [
+  {
+   "type": "video",
+   "title": "Upgrade Your ESP32 Projects Wirelessly | ESP32 OTA Tutorial",
+   "url": "https://www.youtube.com/watch?v=8m5M3ZIXlWw",
+   "by": "DroneBot Workshop"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 Over-the-air (OTA) Programming",
+   "url": "https://randomnerdtutorials.com/esp32-over-the-air-ota-programming/",
+   "by": "Random Nerd Tutorials"
+  }
+ ],
+ "iot-project": [
+  {
+   "type": "video",
+   "title": "MQTT with ESP32 and DHT22 using Wokwi | Display on Node-Red Dashboard",
+   "url": "https://www.youtube.com/watch?v=fbQRF_IKuo4",
+   "by": "IoT Frontier"
+  },
+  {
+   "type": "article",
+   "title": "ESP32 MQTT Publish Subscribe with Arduino IDE",
+   "url": "https://randomnerdtutorials.com/esp32-mqtt-publish-subscribe-arduino-ide/",
+   "by": "Random Nerd Tutorials"
+  }
  ]
 };
